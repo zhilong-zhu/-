@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1eb">
+  <title>宿务点餐 · 主题版</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #f6f1eb; }
+    #app { display: block; width: 100%; height: 100%; height: 100dvh; border: 0; background: #f6f1eb; }
+  </style>
+</head>
+<body>
+  <!-- 独立主题版：原版页面作为功能核心嵌入，原文件保持不变。 -->
+  <iframe id="app" title="宿务点餐主题版" src="cebu-order-v2.0.html"></iframe>
+  <script>
+    const frame = document.getElementById('app');
+
+    // 仅为嵌入页面追加视觉样式；点餐、购物车、订单和分账逻辑仍由原页面处理。
+    const themeCSS = `
+      :root {
+        --brand: #d97745 !important;
+        --brand-d: #b95e32 !important;
+        --brand-soft: #f8e9de !important;
+        --bg: #f6f1eb !important;
+        --card: rgba(255,255,255,.94) !important;
+        --ink: #302821 !important;
+        --sub: #86796f !important;
+        --line: #e9dfd5 !important;
+        --shadow: 0 8px 26px rgba(89, 61, 40, .09), 0 2px 6px rgba(89,61,40,.04) !important;
+      }
+      html, body { min-height: 100%; background: var(--bg) !important; }
+      body {
+        background-image: radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.96), transparent 48%),
+                          radial-gradient(ellipse at 100% 30%, rgba(239,220,201,.26), transparent 42%) !important;
+      }
+      header {
+        position: sticky !important;
+        overflow: hidden;
+        background: rgba(255,253,250,.91) !important;
+        border-bottom: 1px solid rgba(226,214,202,.8) !important;
+        box-shadow: 0 5px 20px rgba(70,50,35,.045);
+      }
+      header::after {
+        content: var(--shop-art, '🍽️');
+        position: absolute;
+        z-index: 0;
+        right: max(24px, calc((100vw - 1120px) / 2));
+        top: 4px;
+        font-size: clamp(42px, 6vw, 72px);
+        line-height: 1;
+        opacity: .13;
+        filter: saturate(.82);
+        pointer-events: none;
+        transform: rotate(-9deg);
+      }
+      header > * { position: relative; z-index: 1; }
+      .store-name { letter-spacing: -.25px !important; }
+      .store-name .sub { letter-spacing: .15px; }
+      .search input {
+        min-height: 44px;
+        background: rgba(255,255,255,.86) !important;
+        border-color: #e9dfd5 !important;
+        border-radius: 14px !important;
+        box-shadow: 0 2px 8px rgba(80,60,40,.025);
+      }
+      .search input:focus { box-shadow: 0 0 0 4px rgba(217,119,69,.13) !important; }
+      .chip { transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important; }
+      .chip.on { box-shadow: 0 5px 13px rgba(185,94,50,.2) !important; }
+      main { max-width: 1240px !important; padding: 18px 22px 30px !important; }
+      .gtitle { margin: 22px 3px 12px !important; font-size: 16px !important; letter-spacing: .1px; }
+      .gtitle:first-child { margin-top: 5px !important; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)) !important; gap: 14px !important; }
+      .card {
+        min-height: 142px;
+        padding: 16px 16px 13px !important;
+        border: 1px solid rgba(231,220,208,.78) !important;
+        border-radius: 18px !important;
+        background: var(--card) !important;
+        box-shadow: 0 7px 22px rgba(87,64,43,.065), 0 1px 3px rgba(87,64,43,.035) !important;
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+      }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 13px 30px rgba(87,64,43,.12) !important; }
+      .card.sel { border-color: rgba(217,119,69,.65) !important; background: #fffaf6 !important; box-shadow: 0 8px 24px rgba(185,94,50,.12) !important; }
+      .cname { font-size: 15px !important; line-height: 1.35 !important; }
+      .czh { margin-top: 2px; color: #76695f !important; }
+      .cdesc { margin-top: 2px; font-size: 11.5px !important; }
+      .price { font-size: 17px !important; }
+      .step-btn { width: 34px !important; height: 34px !important; }
+      .plus { box-shadow: 0 4px 11px rgba(217,119,69,.24) !important; }
+      .bottombar {
+        background: rgba(46,39,34,.96) !important;
+        box-shadow: 0 -8px 28px rgba(44,34,27,.16);
+        padding-left: max(22px, calc((100vw - 1180px) / 2)) !important;
+        padding-right: max(22px, calc((100vw - 1180px) / 2)) !important;
+      }
+      .bb-btn { border-radius: 14px !important; box-shadow: 0 5px 15px rgba(217,119,69,.27) !important; }
+      .sheet, .histpanel {
+        box-shadow: 0 -18px 55px rgba(0,0,0,.24);
+        border: 1px solid rgba(255,255,255,.08);
+      }
+      .blk, .split { border-radius: 14px !important; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+      .aa-line { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+      .btns button { border-radius: 12px !important; transition: transform .16s ease, filter .16s ease; }
+      .btns button:active { transform: translateY(1px) scale(.985); }
+      .theme-korean { --shop-art: '🍙'; }
+      .theme-chicken { --shop-art: '🍗'; }
+      .theme-tea { --shop-art: '🧋'; }
+      .theme-coffee { --shop-art: '☕'; }
+      .theme-burger { --shop-art: '🍔'; }
+      .theme-pizza { --shop-art: '🍕'; }
+      .theme-noodles { --shop-art: '🍜'; }
+      .theme-default { --shop-art: '🍽️'; }
+      @media (min-width: 900px) {
+        header { padding-left: max(22px, calc((100vw - 1180px) / 2)) !important; padding-right: max(22px, calc((100vw - 1180px) / 2)) !important; }
+        .search { max-width: 680px; }
+        .stores { max-width: 1180px; }
+        .sheet { left: auto !important; top: 3% !important; right: 3% !important; bottom: 3% !important; width: min(620px, 94vw) !important; border-radius: 22px !important; }
+        .mask { background: rgba(25,21,18,.48) !important; backdrop-filter: blur(3px); }
+      }
+      @media (max-width: 600px) {
+        header { padding-left: 12px !important; padding-right: 12px !important; }
+        main { padding: 12px 12px 20px !important; }
+        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+        .card { min-height: 132px; padding: 12px 11px 10px !important; border-radius: 15px !important; }
+        .cname { font-size: 13px !important; }
+        .czh { font-size: 11.5px !important; }
+        .cdesc { font-size: 10.5px !important; }
+        .price { font-size: 14px !important; }
+        .step-btn { width: 30px !important; height: 30px !important; }
+        header::after { right: 16px; top: 8px; font-size: 44px; opacity: .1; }
+        .bottombar { padding-left: 14px !important; padding-right: 14px !important; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    `;
+
+    function setTheme(doc) {
+      const heading = doc.getElementById('curStore');
+      if (!heading) return;
+      const label = heading.textContent.toLowerCase();
+      const body = doc.body;
+      body.classList.remove('theme-korean', 'theme-chicken', 'theme-tea', 'theme-coffee', 'theme-burger', 'theme-pizza', 'theme-noodles', 'theme-default');
+      let theme = 'theme-default';
+      if (/韩|korean|yummio/.test(label)) theme = 'theme-korean';
+      else if (/炸鸡|鸡|chicken|fried chicken|jollibee/.test(label)) theme = 'theme-chicken';
+      else if (/奶茶|珍珠|tea|boba|milk tea/.test(label)) theme = 'theme-tea';
+      else if (/咖啡|coffee/.test(label)) theme = 'theme-coffee';
+      else if (/汉堡|burger/.test(label)) theme = 'theme-burger';
+      else if (/披萨|pizza/.test(label)) theme = 'theme-pizza';
+      else if (/面|粉|noodle|ramen/.test(label)) theme = 'theme-noodles';
+      body.classList.add(theme);
+    }
+
+    function enhance() {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.head || !doc.body) return;
+        if (!doc.getElementById('theme-redesign')) {
+          const style = doc.createElement('style');
+          style.id = 'theme-redesign';
+          style.textContent = themeCSS;
+          doc.head.appendChild(style);
+        }
+        setTheme(doc);
+        if (!doc.body.dataset.themeObserver) {
+          const heading = doc.getElementById('curStore');
+          if (heading) new MutationObserver(() => setTheme(doc)).observe(heading, { childList: true, subtree: true, characterData: true });
+          doc.body.dataset.themeObserver = 'true';
+        }
+      } catch (error) {
+        console.warn('主题样式暂时无法注入，请确认本页面与原点餐 HTML 位于同一目录。', error);
+      }
+    }
+
+    frame.addEventListener('load', enhance);
+  </script>
+</body>
+</html>
